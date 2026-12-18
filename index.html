@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>មជ្ឈមណ្ឌលសិក្សាកម្ពុជា | គណនាពិន្ទុ និងនិទ្ទេសថ្នាក់ទី៩ និងទី១២</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'sans-serif'],
+            display: ['"Kantumruy Pro"', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#172554',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .khmer-leading {
+      line-height: 1.8;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+    }
+    /* Hide number input arrows for cleaner look */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ការជូនដំណឹង (Toast Notification Container) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- របាររុករកខាងលើ (បង្ហាញក្រោយចូលគណនី) -->
+  <header id="navbar" class="hidden sticky top-0 z-40 glass-nav border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showWelcomeView()">
+        <div class="w-10 h-10 rounded-xl bg-royal-700 text-white flex items-center justify-center shadow-sm ring-2 ring-gold-400/40 shrink-0">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="font-bold text-slate-900 text-sm sm:text-base block">មជ្ឈមណ្ឌលសិក្សាកម្ពុជា</span>
+          <span id="nav-track-badge" class="text-[11px] font-semibold text-royal-700 hidden sm:block">ប្រព័ន្ធគណនាពិន្ទុ និងនិទ្ទេសថ្នាក់ជាតិ</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden sm:flex items-center gap-2 bg-royal-50 px-3 py-1.5 rounded-full text-sm text-royal-800 border border-royal-100">
+          <i class="fa-solid fa-circle-user text-royal-700"></i>
+          <span id="nav-username" class="font-semibold">សិស្ស</span>
+        </div>
+        <button id="nav-switch-btn" onclick="showWelcomeView()" class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-royal-700 bg-royal-50 hover:bg-royal-100 border border-royal-200 transition">
+          <i class="fa-solid fa-arrows-left-right mr-1"></i> ប្តូរកម្រិតថ្នាក់
+        </button>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> ចាកចេញ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ផ្នែកមាតិកាចម្បង -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ==================== ១. ទំព័រចូលគណនី និងបង្កើតគណនី ==================== -->
+    <section id="view-auth" class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-royal-50 via-[#F8FAFC] to-gold-50">
+      <div class="w-full max-w-md fade-in">
+        <!-- ឈ្មោះគេហទំព័រ -->
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-royal-700 text-white shadow-lg shadow-royal-700/20 ring-4 ring-gold-400/25 mb-4">
+            <i class="fa-solid fa-book-open-reader text-3xl"></i>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">មជ្ឈមណ្ឌលសិក្សាកម្ពុជា</h1>
+          <p class="text-royal-800 font-semibold mt-1 text-sm sm:text-base">ប្រព័ន្ធគណនាពិន្ទុ និងនិទ្ទេសប្រឡង</p>
+          <p class="text-slate-500 mt-0.5 text-xs sm:text-sm khmer-leading">សម្រាប់សិស្សថ្នាក់ទី៩ (ឌីប្លូម) និងថ្នាក់ទី១២ (បាក់ឌុប)</p>
+        </div>
+
+        <!-- ប្រអប់ចូលគណនី -->
+        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/70 overflow-hidden">
+          <!-- ផ្ទាំងប្តូរ -->
+          <div class="grid grid-cols-2 border-b border-slate-100 bg-slate-50/80">
+            <button id="tab-login" onclick="switchAuthTab('login')" class="py-3.5 text-sm font-bold text-royal-700 bg-white border-b-2 border-royal-700 transition">
+              ចូលគណនី
+            </button>
+            <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition">
+              បង្កើតគណនីថ្មី
+            </button>
+          </div>
+
+          <div class="p-6 sm:p-8">
+            <!-- ទម្រង់ចូលគណនី -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">ឈ្មោះអ្នកប្រើប្រាស់</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i class="fa-solid fa-user"></i>
+                  </span>
+                  <input id="login-username" type="text" required placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-royal-600 focus:ring-2 focus:ring-royal-100 outline-none transition text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">ពាក្យសម្ងាត់</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i class="fa-solid fa-lock"></i>
+                  </span>
+                  <input id="login-password" type="password" required placeholder="បញ្ចូលពាក្យសម្ងាត់" class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-300 focus:border-royal-600 focus:ring-2 focus:ring-royal-100 outline-none transition text-sm" />
+                  <button type="button" onclick="togglePassword('login-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600" aria-label="បង្ហាញឬលាក់ពាក្យសម្ងាត់">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <p id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-royal-700 hover:bg-royal-800 text-white font-bold text-sm shadow-md shadow-royal-700/20 transition active:scale-[0.99]">
+                ចូលគណនី
+              </button>
+            </form>
+
+            <!-- ទម្រង់បង្កើតគណនីថ្មី -->
+            <form id="form-signup" onsubmit="handleSignup(event)" class="hidden space-y-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">ឈ្មោះអ្នកប្រើប្រាស់</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i class="fa-solid fa-user-plus"></i>
+                  </span>
+                  <input id="signup-username" type="text" required minlength="3" placeholder="ឧទាហរណ៍៖ sokha2026" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-royal-600 focus:ring-2 focus:ring-royal-100 outline-none transition text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">ពាក្យសម្ងាត់</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i class="fa-solid fa-lock"></i>
+                  </span>
+                  <input id="signup-password" type="password" required minlength="4" placeholder="យ៉ាងតិច ៤ តួអក្សរ" class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-300 focus:border-royal-600 focus:ring-2 focus:ring-royal-100 outline-none transition text-sm" />
+                  <button type="button" onclick="togglePassword('signup-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600" aria-label="បង្ហាញឬលាក់ពាក្យសម្ងាត់">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">កម្រិតថ្នាក់សិក្សា</label>
+                <select id="signup-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-royal-600 focus:ring-2 focus:ring-royal-100 outline-none transition text-sm bg-white">
+                  <option value="grade12">ថ្នាក់ទី១២ — ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប)</option>
+                  <option value="grade9">ថ្នាក់ទី៩ — ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ (ឌីប្លូម)</option>
+                </select>
+              </div>
+
+              <p id="signup-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-royal-700 hover:bg-royal-800 text-white font-bold text-sm shadow-md shadow-royal-700/20 transition active:scale-[0.99]">
+                បង្កើតគណនីថ្មី
+              </button>
+            </form>
+
+            <!-- គណនីគំរូ -->
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+              <p class="text-xs text-slate-500 mb-2.5 khmer-leading">
+                <i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>
+                ទិន្នន័យគណនី និងពិន្ទុរបស់អ្នកត្រូវបានរក្សាទុកក្នុងឧបករណ៍នេះដោយស្វ័យប្រវត្តិ។
+              </p>
+              <button type="button" onclick="fillDemoAccount()" class="inline-flex items-center gap-1.5 text-xs font-bold text-gold-700 bg-gold-50 hover:bg-gold-100 border border-gold-200 px-3.5 py-2 rounded-full transition">
+                <i class="fa-solid fa-bolt"></i> សាកល្បងគណនីគំរូ: student / 1234
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ២. ទំព័រស្វាគមន៍ និងជ្រើសរើសកម្រិតថ្នាក់ ==================== -->
+    <section id="view-welcome" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 fade-in">
+      <!-- ផ្ទាំងស្វាគមន៍ -->
+      <div class="bg-gradient-to-r from-royal-900 via-royal-700 to-royal-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl shadow-royal-700/15 mb-10 relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-100 text-xs font-semibold mb-4">
+            <i class="fa-solid fa-sparkles text-gold-400"></i> មជ្ឈមណ្ឌលសិក្សាកម្ពុជា
+          </span>
+          <h1 id="welcome-heading" class="text-2xl sm:text-4xl font-extrabold mb-3 khmer-leading">
+            សូមស្វាគមន៍មកកាន់មជ្ឈមណ្ឌលសិក្សាកម្ពុជា!
+          </h1>
+          <p class="text-royal-100 text-sm sm:text-base khmer-leading">
+            គេហទំព័រនេះត្រូវបានបង្កើតឡើងដើម្បីជួយសិស្សានុសិស្សកម្ពុជាក្នុងការបញ្ចូលពិន្ទុ គណនាពិន្ទុសរុប និងមើលនិទ្ទេសតាមមុខវិជ្ជានីមួយៗ ក៏ដូចជានិទ្ទេសរួមសម្រាប់ការប្រឡងថ្នាក់ជាតិថ្នាក់ទី៩ និងថ្នាក់ទី១២ ដោយស្វ័យប្រវត្តិ និងងាយស្រួលបំផុត។
+          </p>
+          <a href="#exam-tracks" class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-white font-bold text-sm transition shadow-md shadow-gold-900/20">
+            ជ្រើសរើសកម្រិតថ្នាក់របស់អ្នក <i class="fa-solid fa-arrow-down"></i>
+          </a>
+        </div>
+        <i class="fa-solid fa-graduation-cap absolute -right-6 -bottom-8 text-white/10 text-[160px] sm:text-[220px] pointer-events-none"></i>
+      </div>
+
+      <!-- របៀបប្រើប្រាស់ ៣ ជំហាន -->
+      <div class="mb-12">
+        <div class="text-center mb-6">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">របៀបប្រើប្រាស់គេហទំព័រ</h2>
+          <p class="text-sm text-slate-500 mt-1">អនុវត្តតាម ៣ ជំហានងាយៗខាងក្រោម</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-royal-50 text-royal-700 font-extrabold text-lg flex items-center justify-center mb-4 border border-royal-100">១</div>
+            <h3 class="font-bold text-slate-900 mb-1.5">ជ្រើសរើសកម្រិតថ្នាក់</h3>
+            <p class="text-sm text-slate-600 khmer-leading">ជ្រើសរើសរវាង <strong>ថ្នាក់ទី៩ (ឌីប្លូម)</strong> ឬ <strong>ថ្នាក់ទី១២ (បាក់ឌុប)</strong> នៅខាងក្រោមដើម្បីបើកផ្ទាំងមុខវិជ្ជា។</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-gold-50 text-gold-700 font-extrabold text-lg flex items-center justify-center mb-4 border border-gold-200">២</div>
+            <h3 class="font-bold text-slate-900 mb-1.5">ចុចបញ្ចូលពិន្ទុតាមមុខវិជ្ជា</h3>
+            <p class="text-sm text-slate-600 khmer-leading">ចុចលើកាតមុខវិជ្ជានីមួយៗដើម្បីវាយបញ្ចូលពិន្ទុរបស់អ្នក។ ពិន្ទុនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ។</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-lg flex items-center justify-center mb-4 border border-emerald-200">៣</div>
+            <h3 class="font-bold text-slate-900 mb-1.5">ចុចគណនាពិន្ទុ និងនិទ្ទេសសរុប</h3>
+            <p class="text-sm text-slate-600 khmer-leading">ចុចប៊ូតុងខាងក្រោមដើម្បីមើលពិន្ទុសរុប និទ្ទេសតាមមុខវិជ្ជានីមួយៗ (A–F) និងនិទ្ទេសរួម។</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ជម្រើសកម្រិតថ្នាក់ទាំង ២ -->
+      <div id="exam-tracks" class="scroll-mt-24">
+        <div class="text-center mb-6">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ជ្រើសរើសកម្រិតប្រឡងថ្នាក់ជាតិ</h2>
+          <p class="text-sm text-slate-500 mt-1">សូមជ្រើសរើសកម្រិតថ្នាក់របស់អ្នកដើម្បីចាប់ផ្តើមបញ្ចូលពិន្ទុ</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- ជម្រើសទី ១៖ ថ្នាក់ទី៩ -->
+          <div onclick="openCalculator('grade9')" class="group cursor-pointer bg-white rounded-3xl p-7 border-2 border-slate-200 hover:border-gold-500 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-gold-50 text-gold-700 border border-gold-200">ជម្រើសទី ១ • ថ្នាក់ទី៩</span>
+                <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center group-hover:scale-110 transition">
+                  <i class="fa-solid fa-book text-xl"></i>
+                </div>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900 mb-2 khmer-leading">
+                ថ្នាក់ទី៩ — ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ (ឌីប្លូម)
+              </h3>
+              <p class="text-sm text-slate-600 khmer-leading mb-6">
+                រួមមាន ១១ មុខវិជ្ជាប្រឡង (សរសេរតាមអាន តែងសេចក្តី គណិតវិទ្យា រូបវិទ្យា គីមីវិទ្យា ជីវវិទ្យា ផែនដីវិទ្យា ប្រវត្តិវិទ្យា ភូមិវិទ្យា សីលធម៌ពលរដ្ឋ និងភាសាបរទេស) បូកនឹងពិន្ទុប្រចាំឆ្នាំ។
+              </p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+              <span class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-layer-group mr-1 text-gold-600"></i> ១១ មុខវិជ្ជា + ពិន្ទុប្រចាំឆ្នាំ</span>
+              <button type="button" class="px-5 py-2.5 rounded-xl bg-gold-600 group-hover:bg-gold-700 text-white text-sm font-bold shadow-sm transition inline-flex items-center gap-2">
+                ជ្រើសរើស <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ជម្រើសទី ២៖ ថ្នាក់ទី១២ -->
+          <div onclick="openCalculator('grade12')" class="group cursor-pointer bg-white rounded-3xl p-7 border-2 border-slate-200 hover:border-royal-700 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-royal-50 text-royal-700 border border-royal-200">ជម្រើសទី ២ • ថ្នាក់ទី១២</span>
+                <div class="w-12 h-12 rounded-2xl bg-royal-50 text-royal-700 flex items-center justify-center group-hover:scale-110 transition">
+                  <i class="fa-solid fa-award text-xl"></i>
+                </div>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900 mb-2 khmer-leading">
+                ថ្នាក់ទី១២ — ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប)
+              </h3>
+              <p class="text-sm text-slate-600 khmer-leading mb-6">
+                អាចជ្រើសរើសបានទាំង <strong>ថ្នាក់វិទ្យាសាស្ត្រ</strong> និង <strong>ថ្នាក់វិទ្យាសាស្ត្រសង្គម</strong> ជាមួយរូបមន្តគណនាភាសាបរទេស (ពិន្ទុ - ២៥) និងកម្រិតនិទ្ទេសផ្លូវការលើពិន្ទុសរុប ៤៧៥។
+              </p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+              <span class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-layer-group mr-1 text-royal-700"></i> ៧ មុខវិជ្ជា (ពិន្ទុពេញ ៤៧៥)</span>
+              <button type="button" class="px-5 py-2.5 rounded-xl bg-royal-700 group-hover:bg-royal-800 text-white text-sm font-bold shadow-sm transition inline-flex items-center gap-2">
+                ជ្រើសរើស <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ៣. ផ្ទាំងគណនាពិន្ទុ និងនិទ្ទេស ==================== -->
+    <section id="view-calculator" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+      <!-- ក្បាលទំព័រផ្ទាំងគណនា -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <button onclick="showWelcomeView()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-royal-700 mb-2 transition">
+            <i class="fa-solid fa-arrow-left"></i> ត្រឡប់ទៅជ្រើសរើសកម្រិតថ្នាក់
+          </button>
+          <h1 id="calc-title" class="text-xl sm:text-3xl font-extrabold text-slate-900 khmer-leading"></h1>
+          <p id="calc-subtitle" class="text-sm font-medium text-royal-700 mt-1 khmer-leading"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="clearScores()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-sm font-bold text-rose-700 transition">
+            <i class="fa-solid fa-eraser mr-1.5"></i> សម្អាតពិន្ទុ
+          </button>
+          <button onclick="switchOtherGrade()" id="calc-switch-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-royal-500 text-sm font-bold text-slate-700 shadow-sm transition">
+            <i class="fa-solid fa-repeat mr-1.5 text-royal-700"></i> <span>ប្តូរកម្រិតថ្នាក់</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ប៊ូតុងប្តូរថ្នាក់វិទ្យាសាស្ត្រ / វិទ្យាសាស្ត្រសង្គម (សម្រាប់ថ្នាក់ទី១២) -->
+      <div id="g12-stream-toggle" class="hidden mb-6 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm inline-flex flex-wrap gap-1.5">
+        <button id="btn-stream-science" onclick="setGrade12Stream('science')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-royal-700 text-white shadow-sm">
+          <i class="fa-solid fa-flask mr-1.5"></i> ថ្នាក់វិទ្យាសាស្ត្រ
+        </button>
+        <button id="btn-stream-social" onclick="setGrade12Stream('social')" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-landmark mr-1.5"></i> ថ្នាក់វិទ្យាសាស្ត្រសង្គម
+        </button>
+      </div>
+
+      <!-- ការណែនាំខ្លី -->
+      <div class="bg-royal-50 border border-royal-100 rounded-2xl p-4 mb-6 flex items-start gap-3 text-sm text-royal-900">
+        <i class="fa-solid fa-circle-info text-royal-700 mt-0.5 text-base shrink-0"></i>
+        <p id="calc-hint" class="khmer-leading"></p>
+      </div>
+
+      <!-- បញ្ជីកាតមុខវិជ្ជា -->
+      <div id="subjects-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-6"></div>
+
+      <!-- ប្រអប់បញ្ចូលពិន្ទុប្រចាំឆ្នាំ (សម្រាប់ថ្នាក់ទី៩) -->
+      <div id="g9-annual-box" class="hidden mb-8 bg-gradient-to-r from-gold-50 to-amber-50 border-2 border-gold-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-gold-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <i class="fa-solid fa-calendar-check text-xl"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">ពិន្ទុប្រចាំឆ្នាំ</h3>
+              <p class="text-xs sm:text-sm text-slate-600 khmer-leading">ពិន្ទុប្រចាំឆ្នាំនឹងត្រូវបូកបញ្ចូលជាមួយពិន្ទុប្រឡងទាំង ១១ មុខវិជ្ជា ដើម្បីទទួលបានពិន្ទុសរុប។</p>
+            </div>
+          </div>
+          <div class="w-full sm:w-44 shrink-0">
+            <label for="input-annual-score" class="block text-xs font-bold text-gold-700 mb-1">បញ្ចូលពិន្ទុប្រចាំឆ្នាំ</label>
+            <input id="input-annual-score" type="number" step="0.5" min="0" max="200" placeholder="0" oninput="handleAnnualScoreInput(this.value)" class="w-full px-4 py-2.5 rounded-xl border-2 border-gold-300 focus:border-gold-600 focus:ring-2 focus:ring-gold-100 outline-none text-lg font-extrabold text-slate-900 bg-white text-center" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ប៊ូតុងគណនាពិន្ទុ និងនិទ្ទេសសរុបនៅខាងក្រោម -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm text-center mb-8">
+        <button onclick="calculateAndShowResults()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-royal-700 to-royal-800 hover:from-royal-800 hover:to-royal-900 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-royal-700/25 transition active:scale-[0.99] inline-flex items-center justify-center gap-3">
+          <i class="fa-solid fa-calculator text-gold-400"></i>
+          <span>គណនាពិន្ទុ និងនិទ្ទេសសរុប</span>
+        </button>
+        <p class="text-xs text-slate-500 mt-2.5">ចុចប៊ូតុងនេះដើម្បីបង្ហាញពិន្ទុសរុប និទ្ទេសតាមមុខវិជ្ជានីមួយៗ និងនិទ្ទេសរួម។</p>
+      </div>
+
+      <!-- ==================== ផ្ទាំងបង្ហាញលទ្ធផលសរុប ==================== -->
+      <div id="results-panel" class="hidden fade-in bg-white rounded-3xl border-2 border-royal-700/20 shadow-xl overflow-hidden mb-10">
+        <!-- ក្បាលលទ្ធផល -->
+        <div class="bg-gradient-to-r from-royal-900 via-royal-700 to-royal-600 p-6 sm:p-8 text-white">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-gold-100 text-xs font-semibold mb-3">
+                <i class="fa-solid fa-award text-gold-400"></i> លទ្ធផលនៃការគណនា
+              </span>
+              <h2 id="res-title" class="text-xl sm:text-2xl font-extrabold khmer-leading"></h2>
+              <p id="res-breakdown" class="text-sm text-royal-100 mt-1 khmer-leading"></p>
+            </div>
+
+            <div class="flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 sm:p-5 shrink-0">
+              <div class="text-center pr-4 border-r border-white/20">
+                <span class="block text-xs text-royal-100 font-medium mb-1">ពិន្ទុសរុប</span>
+                <span id="res-total-score" class="text-2xl sm:text-3xl font-extrabold text-white">0</span>
+              </div>
+              <div class="text-center min-w-[80px]">
+                <span class="block text-xs text-royal-100 font-medium mb-1">និទ្ទេសរួម</span>
+                <span id="res-final-grade" class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gold-500 text-white text-2xl font-extrabold shadow-md">F</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="res-status-banner" class="mt-5 px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm font-semibold flex items-center gap-2.5"></div>
+        </div>
+
+        <!-- តារាងនិទ្ទេសតាមមុខវិជ្ជានីមួយៗ -->
+        <div class="p-6 sm:p-8">
+          <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-table-list text-royal-700"></i> ពិន្ទុ និងនិទ្ទេសតាមមុខវិជ្ជានីមួយៗ
+          </h3>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="py-3.5 px-4">ល.រ</th>
+                  <th class="py-3.5 px-4">មុខវិជ្ជា</th>
+                  <th class="py-3.5 px-4 text-center">ពិន្ទុពេញ</th>
+                  <th class="py-3.5 px-4 text-center">ពិន្ទុទទួលបាន</th>
+                  <th class="py-3.5 px-4 text-center">និទ្ទេស</th>
+                </tr>
+              </thead>
+              <tbody id="res-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- កំណត់សម្គាល់កម្រិតនិទ្ទេស -->
+          <div class="mt-6 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">កម្រិតនិទ្ទេសសរុបផ្លូវការ៖</h4>
+            <div id="res-scale-info" class="flex flex-wrap gap-2 text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ផ្នែកបាតទំព័រ -->
+  <footer class="bg-white border-t border-slate-200/80 py-5 px-4 text-center text-xs text-slate-500">
+    <p>© ២០២៦ <strong class="text-slate-700">មជ្ឈមណ្ឌលសិក្សាកម្ពុជា</strong> • បង្កើតឡើងសម្រាប់សិស្សានុសិស្សកម្ពុជា</p>
+  </footer>
+
+  <!-- ==================== កូដ JavaScript ==================== -->
+  <script>
+    const USERS_KEY = 'csh_kh_users_v2';
+    const CURRENT_USER_KEY = 'csh_kh_current_user_v2';
+
+    let currentUser = null;
+    let currentGrade = 'grade12'; // 'grade9' ឬ 'grade12'
+    let currentStream = 'science'; // 'science' ឬ 'social' (សម្រាប់ថ្នាក់ទី១២)
+
+    // ទិន្នន័យមុខវិជ្ជាផ្លូវការ
+    const EXAM_DATA = {
+      grade9: {
+        title: 'ថ្នាក់ទី៩ — ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ (ឌីប្លូម)',
+        subtitle: 'បញ្ចូលពិន្ទុប្រឡងទាំង ១១ មុខវិជ្ជា និងពិន្ទុប្រចាំឆ្នាំ ដើម្បីគណនាពិន្ទុសរុប និងនិទ្ទេស',
+        hint: 'សូមចុចលើកាតមុខវិជ្ជានីមួយៗដើម្បីវាយបញ្ចូលពិន្ទុ។ សម្រាប់មុខវិជ្ជា «ភាសាបរទេស» ពិន្ទុដែលរាប់បញ្ចូលគឺ (ពិន្ទុ - ២៥) ហើយអប្បបរមាគឺ ០។ ពិន្ទុសរុប = ពិន្ទុប្រឡងទាំង ១១ មុខវិជ្ជា + ពិន្ទុប្រចាំឆ្នាំ។',
+        otherGrade: 'grade12',
+        otherLabel: 'ប្តូរទៅថ្នាក់ទី១២ (បាក់ឌុប)',
+        subjects: [
+          { id: 'dictation', name: 'សរសេរតាមអាន', max: 40, icon: 'fa-pen-fancy', color: 'bg-blue-50 text-royal-700' },
+          { id: 'essay', name: 'តែងសេចក្តី', max: 60, icon: 'fa-feather-pointed', color: 'bg-gold-50 text-gold-700' },
+          { id: 'math', name: 'គណិតវិទ្យា', max: 100, icon: 'fa-square-root-variable', color: 'bg-indigo-50 text-indigo-700' },
+          { id: 'physics', name: 'រូបវិទ្យា', max: 35, icon: 'fa-atom', color: 'bg-cyan-50 text-cyan-700' },
+          { id: 'chemistry', name: 'គីមីវិទ្យា', max: 25, icon: 'fa-flask', color: 'bg-purple-50 text-purple-700' },
+          { id: 'biology', name: 'ជីវវិទ្យា', max: 35, icon: 'fa-dna', color: 'bg-emerald-50 text-emerald-700' },
+          { id: 'earth', name: 'ផែនដីវិទ្យា', max: 25, icon: 'fa-earth-asia', color: 'bg-teal-50 text-teal-700' },
+          { id: 'history', name: 'ប្រវត្តិវិទ្យា', max: 33, icon: 'fa-landmark', color: 'bg-rose-50 text-rose-700' },
+          { id: 'geography', name: 'ភូមិវិទ្យា', max: 32, icon: 'fa-map-location-dot', color: 'bg-orange-50 text-orange-700' },
+          { id: 'morality', name: 'សីលធម៌ពលរដ្ឋ', max: 35, icon: 'fa-scale-balanced', color: 'bg-amber-50 text-amber-700' },
+          { id: 'foreign', name: 'ភាសាបរទេស', max: 50, isForeign: true, icon: 'fa-language', color: 'bg-sky-50 text-sky-700' }
+        ],
+        gradeScale: [
+          { grade: 'A', min: 468, label: '៤៦៨ ឡើងទៅ', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+          { grade: 'B', min: 416, label: '៤១៦ – ៤៦៧', badge: 'bg-green-100 text-green-800 border-green-200' },
+          { grade: 'C', min: 364, label: '៣៦៤ – ៤១៥', badge: 'bg-blue-100 text-blue-800 border-blue-200' },
+          { grade: 'D', min: 312, label: '៣១២ – ៣៦៣', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+          { grade: 'E', min: 260, label: '២៦០ – ៣១១', badge: 'bg-orange-100 text-orange-800 border-orange-200' },
+          { grade: 'F', min: 0, label: '០ – ២៥៩', badge: 'bg-rose-100 text-rose-800 border-rose-200' }
+        ]
+      },
+      grade12: {
+        title: 'ថ្នាក់ទី១២ — ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប)',
+        subtitle: 'ជ្រើសរើសថ្នាក់វិទ្យាសាស្ត្រ ឬថ្នាក់វិទ្យាសាស្ត្រសង្គម រួចបញ្ចូលពិន្ទុតាមមុខវិជ្ជា',
+        hint: 'សូមចុចលើកាតមុខវិជ្ជានីមួយៗដើម្បីវាយបញ្ចូលពិន្ទុ។ សម្រាប់មុខវិជ្ជា «ភាសាបរទេស» ពិន្ទុដែលរាប់បញ្ចូលគឺ (ពិន្ទុ - ២៥) ហើយអប្បបរមាគឺ ០។ ពិន្ទុពេញសរុបគឺ ៤៧៥។',
+        otherGrade: 'grade9',
+        otherLabel: 'ប្តូរទៅថ្នាក់ទី៩ (ឌីប្លូម)',
+        streams: {
+          science: {
+            label: 'ថ្នាក់វិទ្យាសាស្ត្រ',
+            subjects: [
+              { id: 'math', name: 'គណិតវិទ្យា', max: 125, icon: 'fa-infinity', color: 'bg-blue-50 text-royal-700' },
+              { id: 'khmer', name: 'អក្សរសាស្ត្រខ្មែរ', max: 75, icon: 'fa-pen-nib', color: 'bg-gold-50 text-gold-700' },
+              { id: 'physics', name: 'រូបវិទ្យា', max: 75, icon: 'fa-bolt', color: 'bg-indigo-50 text-indigo-700' },
+              { id: 'chemistry', name: 'គីមីវិទ្យា', max: 75, icon: 'fa-vial', color: 'bg-purple-50 text-purple-700' },
+              { id: 'biology', name: 'ជីវវិទ្យា', max: 75, icon: 'fa-microscope', color: 'bg-emerald-50 text-emerald-700' },
+              { id: 'elective', name: 'មុខវិជ្ជាជម្រើស', max: 50, icon: 'fa-list-check', color: 'bg-teal-50 text-teal-700' },
+              { id: 'foreign', name: 'ភាសាបរទេស', max: 50, isForeign: true, icon: 'fa-language', color: 'bg-sky-50 text-sky-700' }
+            ]
+          },
+          social: {
+            label: 'ថ្នាក់វិទ្យាសាស្ត្រសង្គម',
+            subjects: [
+              { id: 'khmer', name: 'អក្សរសាស្ត្រខ្មែរ', max: 125, icon: 'fa-pen-nib', color: 'bg-gold-50 text-gold-700' },
+              { id: 'math', name: 'គណិតវិទ្យា', max: 75, icon: 'fa-square-root-variable', color: 'bg-blue-50 text-royal-700' },
+              { id: 'history', name: 'ប្រវត្តិវិទ្យា', max: 75, icon: 'fa-landmark', color: 'bg-rose-50 text-rose-700' },
+              { id: 'geography', name: 'ភូមិវិទ្យា', max: 75, icon: 'fa-map-location-dot', color: 'bg-orange-50 text-orange-700' },
+              { id: 'morality', name: 'សីលធម៌-ពលរដ្ឋវិទ្យា', max: 75, icon: 'fa-scale-balanced', color: 'bg-amber-50 text-amber-700' },
+              { id: 'earth_env', name: 'ផែនដី និងបរិស្ថានវិទ្យា', max: 50, icon: 'fa-earth-asia', color: 'bg-emerald-50 text-emerald-700' },
+              { id: 'foreign', name: 'ភាសាបរទេស', max: 50, isForeign: true, icon: 'fa-language', color: 'bg-sky-50 text-sky-700' }
+            ]
+          }
+        },
+        gradeScale: [
+          { grade: 'A', min: 427, label: '៤២៧ ឡើងទៅ', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+          { grade: 'B', min: 380, label: '៣៨០ – ៤២៦', badge: 'bg-green-100 text-green-800 border-green-200' },
+          { grade: 'C', min: 332, label: '៣៣២ – ៣៧៩', badge: 'bg-blue-100 text-blue-800 border-blue-200' },
+          { grade: 'D', min: 285, label: '២៨៥ – ៣៣១', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+          { grade: 'E', min: 237, label: '២៣៧ – ២៨៤', badge: 'bg-orange-100 text-orange-800 border-orange-200' },
+          { grade: 'F', min: 0, label: '០ – ២៣៦', badge: 'bg-rose-100 text-rose-800 border-rose-200' }
+        ]
+      }
+    };
+
+    // ==================== មុខងារជំនួយ ====================
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-royal-900 text-white border border-royal-700';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 fade-in ${styles}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-gold-400'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    // គណនានិទ្ទេសតាមមុខវិជ្ជា (A-F)
+    function getSubjectGrade(score, max, isForeign = false) {
+      if (score === '' || score === null || isNaN(score)) return { grade: '-', cls: 'bg-slate-100 text-slate-500 border-slate-200' };
+      const num = parseFloat(score);
+      const effectiveMax = isForeign ? 25 : max;
+      const effectiveScore = isForeign ? Math.max(0, num - 25) : num;
+      const pct = effectiveMax > 0 ? (effectiveScore / effectiveMax) * 100 : 0;
+
+      if (pct >= 90) return { grade: 'A', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+      if (pct >= 80) return { grade: 'B', cls: 'bg-green-100 text-green-800 border-green-200' };
+      if (pct >= 70) return { grade: 'C', cls: 'bg-blue-100 text-blue-800 border-blue-200' };
+      if (pct >= 60) return { grade: 'D', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+      if (pct >= 50) return { grade: 'E', cls: 'bg-orange-100 text-orange-800 border-orange-200' };
+      return { grade: 'F', cls: 'bg-rose-100 text-rose-800 border-rose-200' };
+    }
+
+    function getOverallGrade(total, scale) {
+      for (const item of scale) {
+        if (total >= item.min) return item;
+      }
+      return scale[scale.length - 1];
+    }
+
+    function getScoreStorageKey() {
+      return currentGrade === 'grade9' ? 'grade9' : `grade12_${currentStream}`;
+    }
+
+    function getUserScores() {
+      const users = getUsers();
+      if (!users[currentUser].scores) users[currentUser].scores = {};
+      const key = getScoreStorageKey();
+      if (!users[currentUser].scores[key]) users[currentUser].scores[key] = {};
+      return users[currentUser].scores[key];
+    }
+
+    function saveUserScore(subjectId, value) {
+      const users = getUsers();
+      if (!users[currentUser].scores) users[currentUser].scores = {};
+      const key = getScoreStorageKey();
+      if (!users[currentUser].scores[key]) users[currentUser].scores[key] = {};
+      users[currentUser].scores[key][subjectId] = value;
+      saveUsers(users);
+    }
+
+    // ==================== ការគ្រប់គ្រងគណនី ====================
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-signup').classList.toggle('hidden', isLogin);
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('signup-error').classList.add('hidden');
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      if (isLogin) {
+        tabLogin.className = 'py-3.5 text-sm font-bold text-royal-700 bg-white border-b-2 border-royal-700 transition';
+        tabSignup.className = 'py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition';
+      } else {
+        tabSignup.className = 'py-3.5 text-sm font-bold text-royal-700 bg-white border-b-2 border-royal-700 transition';
+        tabLogin.className = 'py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition';
+      }
+    }
+
+    function fillDemoAccount() {
+      const users = getUsers();
+      if (!users['student']) {
+        users['student'] = { password: '1234', grade: 'grade12', scores: {} };
+        saveUsers(users);
+      }
+      switchAuthTab('login');
+      document.getElementById('login-username').value = 'student';
+      document.getElementById('login-password').value = '1234';
+      showToast('បានបញ្ចូលគណនីគំរូរួចរាល់! សូមចុច «ចូលគណនី»។');
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const username = document.getElementById('signup-username').value.trim();
+      const password = document.getElementById('signup-password').value;
+      const grade = document.getElementById('signup-grade').value;
+      const errEl = document.getElementById('signup-error');
+
+      const users = getUsers();
+      if (users[username]) {
+        errEl.textContent = 'ឈ្មោះអ្នកប្រើប្រាស់នេះមានរួចហើយ! សូមជ្រើសរើសឈ្មោះផ្សេង។';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      users[username] = { password, grade, scores: {} };
+      saveUsers(users);
+      localStorage.setItem(CURRENT_USER_KEY, username);
+      currentUser = username;
+      errEl.classList.add('hidden');
+      showToast(`បង្កើតគណនីជោគជ័យ! សូមស្វាគមន៍ ${username}`);
+      showWelcomeView();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+
+      const users = getUsers();
+      if (!users[username] || users[username].password !== password) {
+        errEl.textContent = 'ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem(CURRENT_USER_KEY, username);
+      currentUser = username;
+      errEl.classList.add('hidden');
+      showToast(`ចូលគណនីជោគជ័យ! សូមស្វាគមន៍ ${username}`);
+      showWelcomeView();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(CURRENT_USER_KEY);
+      currentUser = null;
+      document.getElementById('navbar').classList.add('hidden');
+      document.getElementById('view-welcome').classList.add('hidden');
+      document.getElementById('view-calculator').classList.add('hidden');
+      document.getElementById('view-auth').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      showToast('អ្នកបានចាកចេញពីគណនីដោយជោគជ័យ។');
+    }
+
+    // ==================== ការផ្លាស់ប្តូរទំព័រ ====================
+    function showWelcomeView() {
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-calculator').classList.add('hidden');
+      document.getElementById('view-welcome').classList.remove('hidden');
+      document.getElementById('navbar').classList.remove('hidden');
+      document.getElementById('nav-switch-btn').classList.add('hidden');
+      document.getElementById('nav-username').textContent = currentUser;
+      document.getElementById('nav-track-badge').textContent = 'ប្រព័ន្ធគណនាពិន្ទុ និងនិទ្ទេសថ្នាក់ជាតិ';
+      document.getElementById('welcome-heading').textContent = `សូមស្វាគមន៍ ${currentUser} មកកាន់មជ្ឈមណ្ឌលសិក្សាកម្ពុជា!`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCalculator(grade) {
+      currentGrade = grade;
+      const data = EXAM_DATA[grade];
+
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-welcome').classList.add('hidden');
+      document.getElementById('view-calculator').classList.remove('hidden');
+      document.getElementById('navbar').classList.remove('hidden');
+      document.getElementById('nav-switch-btn').classList.remove('hidden');
+      document.getElementById('nav-username').textContent = currentUser;
+      document.getElementById('nav-track-badge').textContent = grade === 'grade9' ? 'ថ្នាក់ទី៩ (ឌីប្លូម)' : 'ថ្នាក់ទី១២ (បាក់ឌុប)';
+
+      document.getElementById('calc-title').textContent = data.title;
+      document.getElementById('calc-subtitle').textContent = data.subtitle;
+      document.getElementById('calc-hint').textContent = data.hint;
+      document.querySelector('#calc-switch-btn span').textContent = data.otherLabel;
+
+      document.getElementById('g12-stream-toggle').classList.toggle('hidden', grade !== 'grade12');
+      document.getElementById('g9-annual-box').classList.toggle('hidden', grade !== 'grade9');
+      document.getElementById('results-panel').classList.add('hidden');
+
+      updateStreamButtons();
+      renderSubjectCards();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchOtherGrade() {
+      openCalculator(EXAM_DATA[currentGrade].otherGrade);
+    }
+
+    function setGrade12Stream(stream) {
+      currentStream = stream;
+      updateStreamButtons();
+      renderSubjectCards();
+      document.getElementById('results-panel').classList.add('hidden');
+    }
+
+    function updateStreamButtons() {
+      const btnSci = document.getElementById('btn-stream-science');
+      const btnSoc = document.getElementById('btn-stream-social');
+      if (currentStream === 'science') {
+        btnSci.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition bg-royal-700 text-white shadow-sm';
+        btnSoc.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+      } else {
+        btnSoc.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition bg-royal-700 text-white shadow-sm';
+        btnSci.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+      }
+    }
+
+    function getCurrentSubjects() {
+      return currentGrade === 'grade9'
+        ? EXAM_DATA.grade9.subjects
+        : EXAM_DATA.grade12.streams[currentStream].subjects;
+    }
+
+    // ==================== បង្ហាញកាតមុខវិជ្ជា ====================
+    function renderSubjectCards() {
+      const grid = document.getElementById('subjects-cards-grid');
+      const subjects = getCurrentSubjects();
+      const savedScores = getUserScores();
+
+      grid.innerHTML = subjects.map(sub => {
+        const rawVal = savedScores[sub.id] !== undefined ? savedScores[sub.id] : '';
+        const gradeObj = getSubjectGrade(rawVal, sub.max, sub.isForeign);
+        const bonusNote = sub.isForeign
+          ? `<span class="text-[11px] text-sky-700 font-semibold block mt-1">រាប់បញ្ចូល៖ ${rawVal !== '' && !isNaN(rawVal) ? Math.max(0, parseFloat(rawVal) - 25) : 0} (ពិន្ទុ - ២៥)</span>`
+          : '';
+
+        return `
+          <div onclick="focusSubjectInput('${sub.id}')" class="cursor-pointer bg-white rounded-2xl p-5 border-2 border-slate-200/90 hover:border-royal-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl ${sub.color} flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${sub.icon} text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base leading-snug">${sub.name}</h3>
+                  <span class="text-xs font-medium text-slate-500">ពិន្ទុពេញ៖ ${sub.max}</span>
+                </div>
+              </div>
+              <span id="badge-${sub.id}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border text-xs font-extrabold ${gradeObj.cls}">
+                ${gradeObj.grade}
+              </span>
+            </div>
+
+            <div>
+              <div class="relative">
+                <input
+                  id="input-${sub.id}"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="${sub.max}"
+                  value="${rawVal}"
+                  placeholder="ចុចបញ្ចូលពិន្ទុ (០ - ${sub.max})"
+                  oninput="handleScoreInput('${sub.id}', ${sub.max}, ${Boolean(sub.isForeign)}, this)"
+                  onclick="event.stopPropagation()"
+                  class="w-full px-4 py-2.5 pr-14 rounded-xl border border-slate-300 focus:border-royal-600 focus:ring-2 focus:ring-royal-100 outline-none text-base font-bold text-slate-900 transition bg-slate-50 focus:bg-white"
+                />
+                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-slate-400 pointer-events-none">/ ${sub.max}</span>
+              </div>
+              <div id="bonus-${sub.id}">${bonusNote}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (currentGrade === 'grade9') {
+        const annualVal = savedScores['__annual__'] !== undefined ? savedScores['__annual__'] : '';
+        document.getElementById('input-annual-score').value = annualVal;
+      }
+    }
+
+    function focusSubjectInput(subId) {
+      const input = document.getElementById(`input-${subId}`);
+      if (input) input.focus();
+    }
+
+    function handleScoreInput(subId, max, isForeign, inputEl) {
+      let val = inputEl.value;
+      if (val !== '') {
+        const num = parseFloat(val);
+        if (num > max) {
+          val = String(max);
+          inputEl.value = val;
+          showToast(`ពិន្ទុអតិបរមាសម្រាប់មុខវិជ្ជានេះគឺ ${max}។`, 'error');
+        } else if (num < 0) {
+          val = '0';
+          inputEl.value = val;
+        }
+      }
+
+      saveUserScore(subId, val);
+
+      // ធ្វើបច្ចុប្បន្នភាពនិទ្ទេសលើកាតភ្លាមៗ
+      const badge = document.getElementById(`badge-${subId}`);
+      const gradeObj = getSubjectGrade(val, max, isForeign);
+      badge.className = `inline-flex items-center justify-center w-8 h-8 rounded-lg border text-xs font-extrabold ${gradeObj.cls}`;
+      badge.textContent = gradeObj.grade;
+
+      if (isForeign) {
+        const bonusEl = document.getElementById(`bonus-${subId}`);
+        const counted = val !== '' && !isNaN(val) ? Math.max(0, parseFloat(val) - 25) : 0;
+        bonusEl.innerHTML = `<span class="text-[11px] text-sky-700 font-semibold block mt-1">រាប់បញ្ចូល៖ ${counted} (ពិន្ទុ - ២៥)</span>`;
+      }
+    }
+
+    function handleAnnualScoreInput(val) {
+      if (val !== '' && parseFloat(val) < 0) {
+        val = '0';
+        document.getElementById('input-annual-score').value = val;
+      }
+      saveUserScore('__annual__', val);
+    }
+
+    function clearScores() {
+      const users = getUsers();
+      if (!users[currentUser].scores) users[currentUser].scores = {};
+      users[currentUser].scores[getScoreStorageKey()] = {};
+      saveUsers(users);
+      renderSubjectCards();
+      document.getElementById('results-panel').classList.add('hidden');
+      showToast('បានសម្អាតពិន្ទុទាំងអស់រួចរាល់។');
+    }
+
+    // ==================== គណនា និងបង្ហាញលទ្ធផលសរុប ====================
+    function calculateAndShowResults() {
+      const subjects = getCurrentSubjects();
+      const savedScores = getUserScores();
+      const data = EXAM_DATA[currentGrade];
+
+      let examSum = 0;
+      const rows = [];
+
+      subjects.forEach((sub, idx) => {
+        const rawVal = savedScores[sub.id];
+        const num = rawVal !== undefined && rawVal !== '' && !isNaN(rawVal) ? parseFloat(rawVal) : 0;
+        const counted = sub.isForeign ? Math.max(0, num - 25) : num;
+        examSum += counted;
+
+        const gradeObj = rawVal !== undefined && rawVal !== ''
+          ? getSubjectGrade(rawVal, sub.max, sub.isForeign)
+          : { grade: 'F', cls: 'bg-rose-100 text-rose-800 border-rose-200' };
+
+        rows.push({
+          idx: idx + 1,
+          name: sub.name,
+          max: sub.max,
+          displayScore: sub.isForeign ? `${num} (រាប់បញ្ចូល ${counted})` : `${num}`,
+          grade: gradeObj.grade,
+          cls: gradeObj.cls
+        });
+      });
+
+      let annualScore = 0;
+      if (currentGrade === 'grade9') {
+        const rawAnnual = savedScores['__annual__'];
+        annualScore = rawAnnual !== undefined && rawAnnual !== '' && !isNaN(rawAnnual) ? parseFloat(rawAnnual) : 0;
+      }
+
+      const finalTotal = Math.round((examSum + annualScore) * 100) / 100;
+      const finalGradeObj = getOverallGrade(finalTotal, data.gradeScale);
+      const isPassed = finalGradeObj.grade !== 'F';
+
+      // បំពេញទិន្នន័យទៅក្នុងផ្ទាំងលទ្ធផល
+      document.getElementById('res-title').textContent = currentGrade === 'grade9'
+        ? 'លទ្ធផលប្រឡងឌីប្លូម (ថ្នាក់ទី៩)'
+        : `លទ្ធផលប្រឡងបាក់ឌុប (${data.streams[currentStream].label})`;
+
+      document.getElementById('res-breakdown').textContent = currentGrade === 'grade9'
+        ? `ពិន្ទុប្រឡងទាំង ១១ មុខវិជ្ជា (${examSum}) + ពិន្ទុប្រចាំឆ្នាំ (${annualScore}) = ${finalTotal}`
+        : `ពិន្ទុសរុបទាំង ៧ មុខវិជ្ជា = ${finalTotal} / ៤៧៥`;
+
+      document.getElementById('res-total-score').textContent = finalTotal;
+      document.getElementById('res-final-grade').textContent = finalGradeObj.grade;
+
+      const banner = document.getElementById('res-status-banner');
+      banner.innerHTML = isPassed
+        ? `<i class="fa-solid fa-circle-check text-emerald-300 text-lg"></i> <span>អបអរសាទរ! លទ្ធផលរបស់អ្នកគឺ <strong>ជាប់</strong> ដោយទទួលបាននិទ្ទេស <strong>${finalGradeObj.grade}</strong>។</span>`
+        : `<i class="fa-solid fa-triangle-exclamation text-amber-300 text-lg"></i> <span>លទ្ធផលបច្ចុប្បន្នគឺ <strong>ធ្លាក់ (F)</strong>។ សូមព្យាយាមរំលឹកមេរៀនបន្ថែមទៀត!</span>`;
+
+      // បំពេញតារាង
+      document.getElementById('res-table-body').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-semibold text-slate-500">${r.idx}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${r.name}</td>
+          <td class="py-3 px-4 text-center text-slate-600">${r.max}</td>
+          <td class="py-3 px-4 text-center font-bold text-slate-900">${r.displayScore}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border text-xs font-extrabold ${r.cls}">${r.grade}</span>
+          </td>
+        </tr>
+      `).join('');
+
+      if (currentGrade === 'grade9') {
+        document.getElementById('res-table-body').innerHTML += `
+          <tr class="bg-gold-50/70 font-bold">
+            <td class="py-3 px-4 text-gold-700">+</td>
+            <td class="py-3 px-4 text-slate-900">ពិន្ទុប្រចាំឆ្នាំ</td>
+            <td class="py-3 px-4 text-center text-slate-500">—</td>
+            <td class="py-3 px-4 text-center text-gold-700">${annualScore}</td>
+            <td class="py-3 px-4 text-center text-slate-400">—</td>
+          </tr>
+        `;
+      }
+
+      // បង្ហាញកម្រិតនិទ្ទេស
+      document.getElementById('res-scale-info').innerHTML = data.gradeScale.map(s => `
+        <span class="px-2.5 py-1 rounded-lg border ${s.badge}">${s.grade}: ${s.label}</span>
+      `).join('');
+
+      const panel = document.getElementById('results-panel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ==================== ចាប់ផ្តើមដំណើរការ ====================
+    window.onload = function () {
+      const savedUser = localStorage.getItem(CURRENT_USER_KEY);
+      const users = getUsers();
+      if (savedUser && users[savedUser]) {
+        currentUser = savedUser;
+        showWelcomeView();
+      }
+    };
+  </script>
+</body>
+</html>
